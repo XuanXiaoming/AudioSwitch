@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="AudioSwitch"
+      Manufacturer="AudioSwitch contributors"
+      Version="$(var.Version)"
+      UpgradeCode="8f3a1c42-5b7e-4d9a-9c2f-6e1b4a7d3c90"
+      Scope="perUser"
+      Compressed="yes"
+      InstallerVersion="500"
+      Language="1033">
+    <SummaryInformation Description="AudioSwitch - automatic and hotkey audio device switcher for Windows" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of AudioSwitch is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/XuanXiaoming/AudioSwitch" />
+    <Property Id="ALLUSERS" Value="2" />
+    <Property Id="MSIINSTALLPERUSER" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="AudioSwitch">
+          <Component Id="MainExecutable" Guid="a1b2c3d4-1111-4a4a-8b8b-000000000001">
+            <File Id="AudioSwitchExe" Name="AudioSwitch.exe" Source="$(var.ExePath)" />
+            <File Id="AudioSwitchSettingsExe" Name="AudioSwitchSettings.exe" Source="$(var.SettingsExePath)" />
+            <RegistryValue Root="HKCU" Key="Software\AudioSwitch" Name="MainExecutable" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+          <Component Id="AppDataCleanup" Guid="a1b2c3d4-1111-4a4a-8b8b-000000000002">
+            <RegistryValue Root="HKCU" Key="Software\AudioSwitch" Name="InstallDir" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+            <!-- The app manages this value itself; removing it on uninstall keeps the registry clean. -->
+            <RemoveRegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="AudioSwitch" />
+            <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+            <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="a1b2c3d4-1111-4a4a-8b8b-000000000003">
+        <Shortcut
+            Id="StartMenuShortcut"
+            Name="AudioSwitch"
+            Description="Automatic and hotkey audio device switcher"
+            Target="[INSTALLFOLDER]AudioSwitch.exe"
+            WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\AudioSwitch" Name="Shortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="AudioSwitch" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="AppDataCleanup" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

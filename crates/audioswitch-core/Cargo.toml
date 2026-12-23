@@ -1,0 +1,25 @@
+[package]
+name = "audioswitch-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core logic for AudioSwitch: config, i18n, hotkeys, device rules, Windows audio endpoints"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-core = "0.101"
+windows = { version = "0.101", features = [
+  "Win32_Foundation",
+  "Win32_Media_Audio",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Variant",
+  "Win32_System_Registry",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Globalization",
+] }
